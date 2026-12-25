@@ -1,22 +1,48 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+  <title>My website</title>
   <foreignObject width="100%" height="100%">
-    <iframe xmlns="http://www.w3.org/1999/xhtml" id="f" style="border:0;width:100%;height:100%"></iframe>
+    <iframe xmlns="http://www.w3.org/1999/xhtml" id="f" style="border:0;width:100%;height:100%;background:#fff"></iframe>
   </foreignObject>
   <script><![CDATA[
-    const B="https://cdn.jsdelivr.net/gh/newbielive/webpage@main/";
-    const f=document.getElementById("f");
-    function go(u){
-      fetch(u).then(r=>r.text()).then(h=>{
-        f.srcdoc='<base href="'+u+'">'+h;
-      });
+    // Loads files from the same folder and version as this SVG
+    const B = new URL("./", location.href).href;
+    const f = document.getElementById("f");
+
+    function go(u) {
+      fetch(u, { cache: "no-cache" })
+        .then(r => {
+          if (!r.ok) throw new Error(r.status);
+          return r.text();
+        })
+        .then(h => {
+          // Add <base> after the doctype so the page keeps standards mode
+          f.srcdoc = h.replace(/^(\s*<!doctype[^>]*>)?/i,
+            m => m + '<base href="' + u + '">');
+        })
+        .catch(e => {
+          f.srcdoc = "<p>Could not load the page (" + e.message + ")</p>";
+        });
     }
-    f.onload=()=>f.contentDocument.addEventListener("click",e=>{
-      const a=e.target.closest("a");
-      if(a&&a.href.startsWith(B)&&a.pathname.endsWith(".html")){
-        e.preventDefault();
-        go(a.href);
-      }
+
+    f.addEventListener("load", () => {
+      const d = f.contentDocument;
+      d.addEventListener("click", e => {
+        const a = e.target.closest("a[href]");
+        if (!a) return;
+        const href = a.getAttribute("href");
+
+        if (href.startsWith("#")) {
+          // Scroll within the current page
+          e.preventDefault();
+          const t = d.getElementById(href.slice(1));
+          if (t) t.scrollIntoView();
+        } else if (a.href.startsWith(B) && a.pathname.endsWith(".html")) {
+          e.preventDefault();
+          go(a.href);
+        }
+      });
     });
-    go(B+"index.html");
+
+    go(B + "index.html");
   ]]></script>
 </svg>
