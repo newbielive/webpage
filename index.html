@@ -467,11 +467,7 @@ function renderGames() {
 
 function openGame(game) {
     const url = new URL(game.path, document.baseURI);
-
-    document.getElementById("playingName").textContent = game.title;
-    document.getElementById("player").src = url.href;
-
-    gameDialog.showModal();
+    window.open(url.href, "_blank", "noopener,noreferrer");
 }
 
 function closeGame() {
