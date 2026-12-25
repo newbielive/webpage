@@ -1,0 +1,17 @@
+
+{
+  "games": [
+    {
+      "title": "Game One",
+      "path": "./games/game1/index.html",
+      "cover": "./covers/game1.jpg",
+      "category": "Action"
+    },
+    {
+      "title": "Game Two",
+      "path": "./games/game2/index.html",
+      "cover": "./covers/game2.jpg",
+      "category": "Puzzle"
+    }
+  ]
+}
