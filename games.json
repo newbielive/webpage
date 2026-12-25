@@ -2,10 +2,10 @@
 {
   "games": [
     {
-      "title": "Game One",
-      "path": "./games/game1/index.html",
-      "cover": "./covers/game1.jpg",
-      "category": "Action"
+      "title": "Oneshot",
+      "path": "./games/Oneshot/index.html",
+      "cover": "./covers/Oneshot.jpg",
+      "category": "Rpg"
     },
     {
       "title": "Game Two",
