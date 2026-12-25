@@ -3,7 +3,7 @@
     <iframe xmlns="http://www.w3.org/1999/xhtml" id="f" style="border:0;width:100%;height:100%"></iframe>
   </foreignObject>
   <script><![CDATA[
-    const B="https://cdn.jsdelivr.net/gh/newbielive/67@main/";
+    const B="https://cdn.jsdelivr.net/gh/newbielive/webpage@main/";
     const f=document.getElementById("f");
     function go(u){
       fetch(u).then(r=>r.text()).then(h=>{
