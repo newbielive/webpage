@@ -1,147 +1,529 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Arcade Launcher</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
+<title>Games</title>
+
+<style>
+:root {
+    --bg: #000;
+    --surface: #101010;
+    --border: #202020;
+    --text: #eee;
+    --muted: #777;
+    --accent: #fff;
+    --columns: 5;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, system-ui, sans-serif;
+    min-height: 100vh;
+}
+
+button, input {
+    font: inherit;
+}
+
+header {
+    height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 5%;
+    border-bottom: 1px solid #171717;
+    position: sticky;
+    top: 0;
+    background: rgba(0,0,0,.94);
+    backdrop-filter: blur(16px);
+    z-index: 10;
+}
+
+.logo {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.icon-btn {
+    width: 38px;
+    height: 38px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #aaa;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 19px;
+}
+
+.icon-btn:hover {
+    background: #171717;
+    color: white;
+}
+
+main {
+    max-width: 1600px;
+    margin: auto;
+    padding: 35px 5% 70px;
+}
+
+.toolbar {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+}
+
+.search {
+    flex: 1;
+    min-width: 160px;
+    max-width: 350px;
+    height: 40px;
+    background: #101010;
+    border: 1px solid #222;
+    border-radius: 9px;
+    color: white;
+    padding: 0 13px;
+    outline: none;
+}
+
+.search:focus {
+    border-color: #555;
+}
+
+.categories {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+}
+
+.category {
+    padding: 8px 13px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    color: #888;
+    background: transparent;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.category:hover {
+    color: white;
+}
+
+.category.active {
+    background: #1b1b1b;
+    border-color: #292929;
+    color: white;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    gap: 20px;
+}
+
+.game {
+    min-width: 0;
+    cursor: pointer;
+    border-radius: 10px;
+    overflow: hidden;
+    outline: none;
+}
+
+.cover {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    display: block;
+    background: #141414;
+    border-radius: 9px;
+    border: 1px solid #202020;
+    transition: transform .25s, border-color .25s, opacity .25s;
+}
+
+.game:hover .cover,
+.game:focus-visible .cover {
+    transform: translateY(-3px);
+    border-color: #555;
+}
+
+.game-name {
+    font-size: 12px;
+    color: #aaa;
+    margin-top: 10px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.game:hover .game-name {
+    color: white;
+}
+
+.empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    color: #666;
+    padding: 90px 10px;
+    font-size: 13px;
+}
+
+dialog {
+    background: #101010;
+    color: white;
+    border: 1px solid #292929;
+    border-radius: 13px;
+    width: min(420px, calc(100% - 30px));
+    padding: 24px;
+}
+
+dialog::backdrop {
+    background: rgba(0,0,0,.8);
+    backdrop-filter: blur(5px);
+}
+
+.dialog-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 22px;
+}
+
+.dialog-top h2 {
+    font-size: 15px;
+    margin: 0;
+}
+
+.setting {
+    margin: 20px 0;
+}
+
+.setting label {
+    display: block;
+    font-size: 12px;
+    color: #999;
+    margin-bottom: 10px;
+}
+
+.setting input,
+.setting select {
+    width: 100%;
+    background: #191919;
+    border: 1px solid #333;
+    color: white;
+    border-radius: 7px;
+    padding: 10px;
+}
+
+.close-btn, .play-btn {
+    border: 1px solid #333;
+    background: #1a1a1a;
+    color: white;
+    padding: 10px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.play-btn {
+    width: 100%;
+    background: white;
+    color: black;
+    border-color: white;
+    font-weight: 600;
+    margin-top: 16px;
+}
+
+#gameDialog {
+    width: min(1100px, 96vw);
+    max-width: none;
+    padding: 12px;
+    height: min(750px, 90vh);
+}
+
+#gameDialog iframe {
+    width: 100%;
+    height: calc(100% - 45px);
+    border: 0;
+    background: black;
+    border-radius: 7px;
+}
+
+.player-bar {
+    height: 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 5px;
+}
+
+.player-bar span {
+    font-size: 12px;
+    color: #aaa;
+}
+
+@media(max-width: 1100px) {
+    :root { --columns: 4; }
+}
+
+@media(max-width: 750px) {
+    :root { --columns: 3; }
+    main { padding: 25px 4%; }
+    header { padding: 0 4%; }
+    .grid { gap: 13px; }
+}
+
+@media(max-width: 480px) {
+    :root { --columns: 2; }
+    .toolbar { gap: 10px; }
+    .search { max-width: none; flex-basis: 100%; }
+    .game-name { font-size: 11px; }
+}
+</style>
 </head>
+
 <body>
-  <header>
-    <div class="brand">
-      <span class="logo">A</span>
-      <div>
-        <h1>Arcade</h1>
-        <p>Your personal game library</p>
-      </div>
-    </div>
+
+<header>
+    <div class="logo">GAMES.</div>
     <div class="header-actions">
-      <button id="importBtn">＋ Import game</button>
-      <button id="settingsBtn" class="secondary">Settings</button>
+        <button class="icon-btn" id="searchToggle" aria-label="Search">⌕</button>
+        <button class="icon-btn" id="settingsButton" aria-label="Settings">⚙</button>
     </div>
-  </header>
+</header>
 
-  <main>
-    <section class="welcome">
-      <div>
-        <p class="eyebrow">YOUR COLLECTION</p>
-        <h2>Game library</h2>
-        <p>All your favourite HTML games in one place.</p>
-      </div>
-      <div class="stats">
-        <strong id="gameCount">0</strong>
-        <span>Games</span>
-      </div>
+<main>
+    <div class="toolbar">
+        <input class="search" id="search" placeholder="Search games..." autocomplete="off">
+        <div class="categories" id="categories"></div>
+    </div>
+
+    <section class="grid" id="grid">
+        <div class="empty">Loading...</div>
     </section>
+</main>
 
-    <section class="toolbar">
-      <input id="search" type="search" placeholder="Search games...">
-      <select id="categoryFilter">
-        <option value="">All categories</option>
-      </select>
-      <select id="sort">
-        <option value="name">Name</option>
-        <option value="newest">Recently added</option>
-      </select>
-      <button id="layoutBtn" class="secondary">List view</button>
-    </section>
+<dialog id="settingsDialog">
+    <div class="dialog-top">
+        <h2>Settings</h2>
+        <button class="close-btn" id="closeSettings">✕</button>
+    </div>
 
-    <section id="gameGrid" class="game-grid"></section>
-
-    <section id="emptyState" class="empty-state">
-      <div class="empty-icon">🎮</div>
-      <h3>Your library is empty</h3>
-      <p>Import an HTML game ZIP to get started.</p>
-      <button id="emptyImportBtn">Import your first game</button>
-    </section>
-  </main>
-
-  <dialog id="importDialog">
-    <form id="importForm">
-      <h2>Import a game</h2>
-      <p>Select a ZIP containing your HTML game.</p>
-      <label>Game ZIP file
-        <input id="gameZip" type="file" accept=".zip" required>
-      </label>
-      <label>Game name
-        <input id="gameName" type="text" placeholder="My game">
-      </label>
-      <label>Description
-        <textarea id="gameDescription" placeholder="A short description"></textarea>
-      </label>
-      <label>Category
-        <input id="gameCategory" type="text" placeholder="Arcade">
-      </label>
-      <label>Cover image (optional)
-        <input id="gameCover" type="file" accept="image/*">
-      </label>
-      <div class="dialog-actions">
-        <button type="button" class="secondary" data-close="importDialog">Cancel</button>
-        <button type="submit">Import game</button>
-      </div>
-      <p id="importStatus" class="status"></p>
-    </form>
-  </dialog>
-
-  <dialog id="editDialog">
-    <form id="editForm">
-      <h2>Edit game</h2>
-      <input id="editId" type="hidden">
-      <label>Title
-        <input id="editName" required>
-      </label>
-      <label>Description
-        <textarea id="editDescription"></textarea>
-      </label>
-      <label>Category
-        <input id="editCategory">
-      </label>
-      <label>Replace cover
-        <input id="editCover" type="file" accept="image/*">
-      </label>
-      <div class="dialog-actions">
-        <button type="button" class="secondary" data-close="editDialog">Cancel</button>
-        <button type="submit">Save changes</button>
-      </div>
-    </form>
-  </dialog>
-
-  <dialog id="settingsDialog">
-    <form id="settingsForm">
-      <h2>Launcher settings</h2>
-      <label>Theme
-        <select id="theme">
-          <option value="dark">Midnight</option>
-          <option value="light">Light</option>
-          <option value="oled">OLED black</option>
+    <div class="setting">
+        <label for="columns">Games per row</label>
+        <select id="columns">
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5" selected>5</option>
+            <option value="6">6</option>
         </select>
-      </label>
-      <label>Accent colour
-        <input id="accent" type="color" value="#8b5cf6">
-      </label>
-      <div class="dialog-actions">
-        <button type="button" class="secondary" data-close="settingsDialog">Close</button>
-        <button type="submit">Save settings</button>
-      </div>
-      <hr>
-      <h3>Backup</h3>
-      <p>Export your library to move it to another browser or device.</p>
-      <button type="button" id="exportBtn" class="secondary">Export backup</button>
-      <label class="backup-import">Import backup
-        <input id="backupFile" type="file" accept=".json">
-      </label>
-    </form>
-  </dialog>
-
-  <dialog id="playerDialog" class="player-dialog">
-    <div class="player-header">
-      <h2 id="playerTitle">Game</h2>
-      <button id="closePlayer" class="secondary">Close game</button>
     </div>
-    <iframe id="gameFrame" title="Game player" allowfullscreen></iframe>
-  </dialog>
 
-  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-  <script src="app.js"></script>
+    <div class="setting">
+        <label for="accent">Accent colour</label>
+        <input type="color" id="accent" value="#ffffff">
+    </div>
+</dialog>
+
+<dialog id="gameDialog">
+    <div class="player-bar">
+        <span id="playingName"></span>
+        <button class="close-btn" id="closeGame">✕</button>
+    </div>
+    <iframe id="player" allowfullscreen></iframe>
+</dialog>
+
+<script>
+const grid = document.getElementById("grid");
+const search = document.getElementById("search");
+const categories = document.getElementById("categories");
+
+let games = [];
+let selectedCategory = "All";
+
+const gameDialog = document.getElementById("gameDialog");
+const settingsDialog = document.getElementById("settingsDialog");
+
+async function loadGames() {
+    try {
+        const response = await fetch("./games.json", { cache: "no-cache" });
+
+        if (!response.ok) {
+            throw new Error("Could not find games.json");
+        }
+
+        const data = await response.json();
+        games = Array.isArray(data) ? data : data.games;
+
+        if (!Array.isArray(games)) {
+            throw new Error("Invalid games.json format");
+        }
+
+        renderCategories();
+        renderGames();
+    } catch (error) {
+        grid.innerHTML = `<div class="empty">
+            Unable to load games.<br><br>
+            Check that games.json exists and is valid.
+        </div>`;
+        console.error(error);
+    }
+}
+
+function renderCategories() {
+    const allCategories = [
+        "All",
+        ...new Set(games.map(game => game.category).filter(Boolean))
+    ];
+
+    categories.innerHTML = "";
+
+    allCategories.forEach(category => {
+        const button = document.createElement("button");
+        button.className = "category" +
+            (category === selectedCategory ? " active" : "");
+        button.textContent = category;
+
+        button.addEventListener("click", () => {
+            selectedCategory = category;
+            renderCategories();
+            renderGames();
+        });
+
+        categories.appendChild(button);
+    });
+}
+
+function renderGames() {
+    const query = search.value.toLowerCase();
+
+    const filtered = games.filter(game => {
+        const matchesSearch =
+            game.title.toLowerCase().includes(query);
+
+        const matchesCategory =
+            selectedCategory === "All" ||
+            game.category === selectedCategory;
+
+        return matchesSearch && matchesCategory;
+    });
+
+    grid.innerHTML = "";
+
+    if (!filtered.length) {
+        grid.innerHTML = '<div class="empty">No games found.</div>';
+        return;
+    }
+
+    filtered.forEach(game => {
+        const card = document.createElement("article");
+        card.className = "game";
+        card.tabIndex = 0;
+
+        const img = document.createElement("img");
+        img.className = "cover";
+        img.src = game.cover || "./covers/default.jpg";
+        img.alt = "";
+        img.loading = "lazy";
+
+        img.onerror = () => {
+            img.style.opacity = ".25";
+        };
+
+        const name = document.createElement("div");
+        name.className = "game-name";
+        name.textContent = game.title;
+
+        card.append(img, name);
+
+        card.addEventListener("click", () => openGame(game));
+        card.addEventListener("keydown", event => {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                openGame(game);
+            }
+        });
+
+        grid.appendChild(card);
+    });
+}
+
+function openGame(game) {
+    const url = new URL(game.path, document.baseURI);
+
+    document.getElementById("playingName").textContent = game.title;
+    document.getElementById("player").src = url.href;
+
+    gameDialog.showModal();
+}
+
+function closeGame() {
+    document.getElementById("player").src = "about:blank";
+    gameDialog.close();
+}
+
+search.addEventListener("input", renderGames);
+
+document.getElementById("searchToggle").onclick = () => {
+    search.focus();
+};
+
+document.getElementById("settingsButton").onclick = () => {
+    settingsDialog.showModal();
+};
+
+document.getElementById("closeSettings").onclick = () => {
+    settingsDialog.close();
+};
+
+document.getElementById("closeGame").onclick = closeGame;
+
+document.getElementById("columns").onchange = event => {
+    document.documentElement.style.setProperty(
+        "--columns", event.target.value
+    );
+    localStorage.setItem("columns", event.target.value);
+};
+
+document.getElementById("accent").oninput = event => {
+    document.documentElement.style.setProperty(
+        "--accent", event.target.value
+    );
+    localStorage.setItem("accent", event.target.value);
+};
+
+document.getElementById("columns").value =
+    localStorage.getItem("columns") || "5";
+
+document.documentElement.style.setProperty(
+    "--columns",
+    localStorage.getItem("columns") || "5"
+);
+
+const savedAccent = localStorage.getItem("accent");
+if (savedAccent) {
+    document.getElementById("accent").value = savedAccent;
+    document.documentElement.style.setProperty("--accent", savedAccent);
+}
+
+loadGames();
+</script>
 </body>
 </html>
