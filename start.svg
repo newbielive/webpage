@@ -8,6 +8,13 @@
     const B = new URL("./", location.href).href;
     const f = document.getElementById("f");
 
+    const self = location.href.split(/[?#]/)[0];
+    const isPage = u =>
+      u.startsWith(B) && new URL(u).pathname.endsWith(".html");
+    // Address that renders a page in a new tab
+    const wrap = u => isPage(u)
+      ? self + "?page=" + encodeURIComponent(u.slice(B.length)) : u;
+
     function go(u) {
       fetch(u, { cache: "no-cache" })
         .then(r => {
@@ -26,6 +33,10 @@
 
     f.addEventListener("load", () => {
       const d = f.contentDocument;
+      const w = f.contentWindow;
+      const open = w.open.bind(w);
+      w.open = (u, ...rest) =>
+        open(u ? wrap(new URL(u, d.baseURI).href) : u, ...rest);
       d.addEventListener("click", e => {
         const a = e.target.closest("a[href]");
         if (!a) return;
@@ -36,13 +47,22 @@
           e.preventDefault();
           const t = d.getElementById(href.slice(1));
           if (t) t.scrollIntoView();
-        } else if (a.href.startsWith(B) && a.pathname.endsWith(".html")) {
+        } else if (isPage(a.href)) {
           e.preventDefault();
-          go(a.href);
+          const base = d.querySelector("base[target]");
+          const target = a.target || (base && base.target);
+          if (target === "_blank" || e.ctrlKey || e.metaKey) {
+            window.open(wrap(a.href), "_blank");
+          } else {
+            go(a.href);
+          }
         }
       });
     });
 
-    go(B + "index.html");
+    // Only load pages from this site
+    const page = new URLSearchParams(location.search).get("page");
+    const first = new URL(page || "index.html", B).href;
+    go(first.startsWith(B) ? first : B + "index.html");
   ]]></script>
 </svg>
