@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+  <foreignObject width="100%" height="100%">
+    <iframe xmlns="http://www.w3.org/1999/xhtml" id="f" style="border:0;width:100%;height:100%"></iframe>
+  </foreignObject>
+  <script><![CDATA[
+    const B="https://cdn.jsdelivr.net/gh/newbielive/webpage@main/";
+    const f=document.getElementById("f");
+    function go(u){
+      fetch(u).then(r=>r.text()).then(h=>{
+        f.srcdoc='<base href="'+u+'">'+h;
+      });
+    }
+    f.onload=()=>f.contentDocument.addEventListener("click",e=>{
+      const a=e.target.closest("a");
+      if(a&&a.href.startsWith(B)&&a.pathname.endsWith(".html")){
+        e.preventDefault();
+        go(a.href);
+      }
+    });
+    go(B+"index.html");
+  ]]></script>
+</svg>
