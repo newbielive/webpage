@@ -3,7 +3,7 @@
   "games": [
     {
       "title": "Oneshot",
-      "path": "./games/Oneshot/index.html",
+      "path": "./games/Oneshot/Oneshot/index.html",
       "cover": "./covers/Oneshot.jpg",
       "category": "Rpg"
     },
