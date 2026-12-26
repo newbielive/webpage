@@ -8,10 +8,10 @@
       "category": "Rpg"
     },
     {
-      "title": "Game Two",
-      "path": "./games/game2/index.html",
+      "title": "chess",
+      "path": "./games/chess/chess.html",
       "cover": "./covers/game2.jpg",
-      "category": "Puzzle"
+      "category": "Board game"
     }
   ]
 }
