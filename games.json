@@ -10,7 +10,7 @@
     {
       "title": "chess",
       "path": "./games/chess/chess.html",
-      "cover": "./covers/game2.jpg",
+      "cover": "./covers/chess.png",
       "category": "Board game"
     }
   ]
