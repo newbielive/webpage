@@ -5,19 +5,19 @@
       "title": "Oneshot",
       "path": "./games/Oneshot/Oneshot/index.html",
       "cover": "./covers/Oneshot.jpg",
-      "category": "Rpg"
+      "category": "RPG"
     },
     {
-      "title": "chess",
+      "title": "Chess",
       "path": "./games/chess/chess.html",
       "cover": "./covers/chess.png",
-      "category": "Board game"
+      "category": "Board Games"
     },
     {
       "title": "2048",
       "path": "./games/2048/index.html",
       "cover": "./covers/placeholder.png",
-      "category": "idkwhatcategorytoputthisin"
+      "category": "Puzzle"
     }
   ]
 }
